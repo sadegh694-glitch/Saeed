@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoWave Mobile</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#0b1421;color:#ebf4fa;--panel:#142338;--border:#334b65;--muted:#9eb7cb;--accent:#7ee1da}
+body{max-width:950px;margin:auto;padding:clamp(8px,2.5vw,22px)}
+header{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+
+#workspaceHeader{position:relative;margin:0 0 6px;z-index:4}
+#symbolBar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.74fr) minmax(0,1.15fr);gap:4px;margin:0}
+#symbolBar label,#symbolToggle{display:grid;gap:1px;text-align:start;min-width:0;color:var(--muted);font-size:.69rem}
+#symbolBar select,#symbolToggle{width:100%;min-height:36px;height:36px;padding:0 8px;background:#142438;border-color:var(--border);box-sizing:border-box}
+#symbolToggle{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px}
+#symbolToggle strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem;color:#ebf4fa}
+#symbolToggle[aria-expanded=true]{border-color:var(--accent)}
+#symbolBar label{grid-template-columns:auto minmax(0,1fr);align-items:center;border:1px solid var(--border);border-radius:8px;padding-inline-start:6px;background:#142438}
+#symbolBar label select{height:34px;min-height:34px;border:0;font-size:.82rem}
+#symbolManager{position:absolute;inset-inline:0;top:42px;display:block;max-height:76vh;max-height:76dvh;overflow:auto;padding:12px;background:var(--panel);border:1px solid #4b6c8d;border-radius:13px;box-shadow:0 16px 36px #050b14c0;margin:0}
+.panelHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.panelHeading button{font-size:.78rem;min-height:34px;padding:4px 9px}
+#symbolList{display:grid;gap:4px;overflow:auto;max-height:165px;padding:2px 0 6px}
+#symbolList button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;text-align:start;padding:5px 8px;min-height:36px;font-size:.85rem;overflow-wrap:anywhere}
+#symbolList button[aria-current=true]{background:#153e49;border-color:#58b4b4}
+#symbolList button small{color:var(--accent);font-size:.71rem}
+#symbolList p{margin:5px;color:var(--muted);font-size:.8rem}
+.priceColumn{grid-column:2/-1;width:100%;min-width:0;font-size:.76rem}
+#symbolActions,#symbolEdit,#symbolData,#symbolExports,.importButtons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#symbolEdit input{flex:1;min-width:110px}
+#sheetChooser{margin:8px 0;min-width:0}
+#sheetChooser label{display:grid;gap:3px;font-size:.86rem}
+#importSymbolName{width:100%}
+#importSheets{display:grid;gap:5px;max-height:42vh;overflow:auto;margin:8px 0}
+.importSheet{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;border-bottom:1px solid #3a5673;padding:3px 0}
+.importSheet input[type=checkbox]{width:18px;min-height:22px;height:18px;margin:0}
+.importSheet input[type=text]{width:100%;min-height:36px;padding-inline:5px;font-size:.82rem}
+.importSheet output{overflow-wrap:anywhere;font-size:.8rem}
+#importData{background:#17545c;border-color:#67d8d7}
+#symbolActions button,#symbolData button,#symbolExports button{font-size:.8rem;padding-inline:7px;min-height:36px}
+#symbolMessage{margin:4px 0;color:#b5cfe2;font-size:.86rem}
+#strokeTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#strokeTools label{display:grid;gap:3px;font-size:.83rem}
+#strokeTools input[type=color]{padding:4px}
+#fibLevelStyleRow{grid-column:1/-1}
+#chartTools{position:relative;margin:5px 0;z-index:3}
+#chartRow{display:flex;align-items:center;flex-wrap:nowrap;margin:0}
+#chartRow button{padding:0 7px;white-space:nowrap;font-size:.83rem;height:39px;min-height:39px}
+#chartRow button+button{margin-inline-start:4px}
+#settingsToggle{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:31%}
+#chartSettingsToggle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#chartAppearance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#chartAppearance label{display:grid;gap:3px;font-size:.8rem;min-width:0}
+#chartAppearance input[type=color]{padding:4px}
+#chartPresets{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+#chartPresets button{min-height:34px;padding:4px 8px;font-size:.8rem}
+#chartWeight{padding-inline:4px}
+#review{position:absolute;top:3px;left:6px;z-index:1;min-height:28px;padding:2px 7px;font-size:.68rem;background:#153b49;border-color:#43888c}
+#reportBack,#reportNewRange{min-height:34px;margin:4px 0}
+#symbolBar label{display:flex;align-items:center}
+#symbolBar label select{min-width:0;flex:1;padding-inline:2px;font-size:.73rem}
+#reportPanel{position:absolute;z-index:2;inset-inline:6px;bottom:38px;max-height:44%;overflow:auto;background:#17293eea;border:1px solid #3a5b77;border-radius:9px;padding:6px}
+#reportPanel[hidden]{display:none}
+#reportPanel #report{margin:0;padding:8px}
+#reportPanel #boxPickerRow,#reportPanel #reviewTools{margin:4px 0}
+#excelChartField,#excelImportNote{flex-basis:100%;margin:2px 0;font-size:.82rem}
+#excelChartField select{width:100%}
+#toolPanel{position:absolute;inset-inline:0;top:calc(100% + 4px);padding:10px;background:#142539;border:1px solid #4a6b88;border-radius:10px;box-shadow:0 8px 24px #050b1488;max-height:min(55vh,420px);overflow:auto}
+#toolPanel section{margin:0;gap:6px}
+#tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#tools button{padding-inline:4px}
+#settingsHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#settingsHeader button,#boxSettingsNav button{min-height:38px}
+#boxSettingsNav{display:flex;gap:6px;margin-bottom:8px}
+#boxAppearance,#patternSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#boxAppearance label,#patternSettings label{display:grid;gap:3px;font-size:.83rem}
+#boxAppearance input[type=color]{width:100%;padding:4px}
+#patternNameRow{grid-column:1/-1}
+#settingsNote{margin:8px 0 0;font-size:.86rem;color:#b5cfe2}
+#deleteTool{color:#ffc6c6}
+#chartPane{position:relative;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px #253b51}
+#priceScale{position:absolute;top:3px;inset-inline-start:7px;color:#c0d2df;background:#111e2e;border-radius:5px;padding:1px 5px;font-size:.68rem;pointer-events:none}
+#chart{height:clamp(300px,calc(100vh - 185px),850px)}
+@media (orientation:landscape){#chart{height:clamp(265px,72vh,760px)}}
+#onChartLabel{position:absolute;z-index:1;transform:translate(-50%,-50%);width:min(132px,34%);margin:0;min-height:32px;padding:4px;font-size:.82rem;text-align:center;background:#154754;border-color:#79e3dd}
+#status{margin:6px 0;font-size:.86rem}
+#fibLevels{flex:1;min-width:100px;direction:ltr}
+#excelObject,#excelLabel{flex:1 1 40%;min-width:0}
+#excelTools button{flex:1;font-size:.85rem;padding-inline:5px}
+#boxPicker{flex:1;min-width:0}
+#chartTools select,#chartTools input{font-size:.85rem;min-height:38px;width:100%}
+#fibTools select,#fibTools input,#excelTools select,#excelTools input,#waveTools select{width:auto}
+#chartEmpty{min-height:64px}
+nav,section{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button,select,input{font:inherit;color:inherit;border:1px solid #3a5673;border-radius:8px;background:#17283b;padding:8px 11px;min-height:44px}
+button[aria-pressed=true]{background:#17545c;border-color:#67d8d7}
+button:disabled{opacity:.45} #chart{width:100%;display:block;background:#111e2e;border-radius:10px;touch-action:none}
+#status{color:#b5cfe2;min-height:24px} #marks{font-variant-numeric:tabular-nums;color:#f7cb73}
+[hidden]{display:none!important} .card{background:#132236;border:1px solid #2d4359;border-radius:10px;padding:12px;margin:10px 0}
+#report{white-space:pre-line;line-height:1.85} #tabbar button{flex:1} input,select{max-width:100%;box-sizing:border-box}
+</style>
+<body>
+
+<div id="workspaceHeader">
+<div id="symbolBar" aria-label="نماد و تایم‌فریم">
+<button id="symbolToggle" type="button" aria-controls="symbolManager" aria-expanded="false">
+<span>نماد</span><strong id="activeSymbolName"></strong><span aria-hidden="true">⌄</span>
+</button>
+<label><span>تایم‌فریم</span><select id="timeframe"></select></label>
+<label><span>تحلیل</span><select id="analysisMode"><option value="cash">تحلیل من</option><option value="review">بررسی تحلیل من</option><option value="excel">تحلیل اکسل</option></select></label>
+</div>
+<section id="symbolManager" hidden aria-label="نمادها">
+<div class="panelHeading"><strong>نمادها</strong><button id="closeSymbols" type="button">بستن</button></div>
+<div id="symbolList" aria-label="انتخاب نماد"></div>
+<div id="symbolActions">
+<button id="newSymbol">نماد خالی</button><button id="renameSymbol">ویرایش نام</button><button id="removeSymbol">حذف نماد</button>
+</div>
+<form id="symbolEdit" hidden>
+<input id="symbolName" required maxlength="48" aria-label="نام نماد">
+<button type="submit">ثبت نماد</button><button type="button" id="cancelSymbolEdit">انصراف</button>
+</form>
+<div id="symbolData">
+<button id="importData">افزودن نماد از فایل</button><button id="addFrameFile">افزودن داده یا نمودار به نماد فعلی</button>
+<input id="csvFile" type="file" accept=".xlsx,.csv,.tsv" hidden>
+</div>
+<datalist id="frameChoices"><option value="2.5Y"><option value="6M"><option value="1M"><option value="w1"><option value="d1"><option value="4h"><option value="1h"><option value="15m"></datalist>
+<p id="symbolMessage" aria-live="polite"></p>
+<form id="sheetChooser" hidden>
+<label id="importNameField">نام نماد<input id="importSymbolName" maxlength="48" required></label>
+<div id="importSheets"></div>
+<div class="importButtons"><button id="useSheet" type="submit">ثبت داده‌ها</button><button id="cancelImport" type="button">انصراف</button></div>
+</form>
+<div id="symbolExports">
+<button id="exportExcel">خروجی اکسل (XLSX)</button><button id="export">خروجی NeoWave</button>
+<button id="backupAll">پشتیبان کامل پروژه</button><button id="restoreAll">بازیابی پشتیبان</button>
+</div>
+</section>
+</div>
+<div id="chartTools">
+<div id="chartRow" aria-label="ابزار و تنظیمات نمودار">
+<button id="toolsToggle" aria-controls="toolPanel" aria-expanded="false">ابزار</button>
+<button id="settingsToggle" aria-controls="toolPanel" aria-expanded="false">تنظیمات ابزار</button>
+<button id="chartSettingsToggle" aria-controls="toolPanel" aria-expanded="false">تنظیمات نمودار</button>
+<button id="in" aria-label="بزرگ‌نمایی">＋</button><button id="out" aria-label="کوچک‌نمایی">-</button><button id="fit" aria-label="اندازهٔ کامل">↺</button>
+</div>
+<div id="toolPanel" hidden>
+<div id="chartSettings" hidden>
+<div class="panelHeading"><strong>ظاهر و مقیاس نمودار</strong><button id="closeChartSettings" type="button">بستن</button></div>
+<div id="chartPresets">
+<button type="button" data-chart-preset="night">شب</button><button type="button" data-chart-preset="paper">روشن</button><button type="button" data-chart-preset="default">پیش‌فرض</button>
+</div>
+<div id="chartAppearance">
+<label>خط قیمت<input id="chartLineColor" type="color"></label>
+<label>پس‌زمینه<input id="chartBackground" type="color"></label>
+<label>ضخامت<input id="chartWeight" type="number" min="0.5" max="8" step="0.5" inputmode="decimal"></label>
+<label>نوع خط<select id="chartStroke"><option value="solid">پیوسته</option><option value="dash">خط‌چین</option><option value="dot">نقطه‌چین</option></select></label>
+<label>محور قیمت<select id="chartScale"><option id="sourceScale" value="source">مطابق اکسل</option><option value="log">لگاریتمی</option><option value="linear">خطی</option></select></label>
+</div>
+</div>
+<div id="settingsHeader" hidden><strong id="settingsTitle"></strong><button id="deleteTool" hidden>حذف ترسیم</button></div>
+<section id="tools" aria-label="ابزارهای نمودار">
+<button id="pan" aria-pressed="false">حرکت / انتخاب</button>
+<button id="addBox" aria-pressed="false">مستطیل بازه</button>
+<button id="lineTool" aria-pressed="false">خط</button>
+<button id="fibTool" aria-pressed="false">فیبوناچی</button>
+<button id="mark" aria-pressed="false">حروف موج</button>
+<button id="textTool" aria-pressed="false">متن</button>
+<button id="savedReports" hidden>گزارش بازه‌ها</button>
+</section>
+<section id="fibTools" hidden>
+<select id="fibKind" aria-label="نوع فیبوناچی">
+<option value="retracement">بازگشتی</option><option value="extension">اکستنشن</option><option value="projection">پروجکشن</option>
+</select>
+<input id="fibLevels" aria-label="سطوح فیبوناچی بر حسب درصد" maxlength="100">
+<button id="applyFib">اعمال سطوح</button>
+</section>
+<div id="strokeTools" hidden>
+<label id="fibLevelStyleRow">ظاهر سطح<select id="fibLevelStyle"></select></label>
+<label>رنگ خط<input id="drawingColor" type="color"></label>
+<label>ضخامت خط<input id="drawingWeight" type="number" step="0.5" min="0.5" max="8" inputmode="decimal"></label>
+<label>نوع خط<select id="drawingStroke"><option value="solid">پیوسته</option><option value="dash">خط‌چین</option><option value="dot">نقطه‌چین</option></select></label>
+<label id="fibFontRow">اندازهٔ نوشته<input id="drawingFont" type="number" step="1" min="8" max="28" inputmode="numeric"></label>
+<button id="inheritFibStyle" hidden>استفاده از ظاهر عمومی</button>
+</div>
+<section id="waveTools" hidden>
+<select id="labelset" aria-label="نوع برچسب"><option value="letters">۰، A تا I</option><option value="numbers">۰ تا ۵</option></select>
+<button id="edit" aria-pressed="false">اصلاح موج</button>
+<select id="editPoint" aria-label="نقطهٔ موج برای اصلاح" hidden></select>
+<button id="undo">آخرین نقطه</button><button id="clear">شمارش تازه</button>
+</section>
+<div id="boxTools" hidden>
+<div id="boxSettingsNav">
+<button id="appearanceTab" aria-pressed="true">ظاهر و مگنت</button>
+<button id="patternTab" aria-pressed="false">نام الگو</button>
+</div>
+<div id="boxAppearance">
+<label>رنگ کادر<input id="boxColor" type="color"></label>
+<label>نوع خط<select id="boxStroke"><option value="solid">پیوسته</option><option value="dash">خط‌چین</option><option value="dot">نقطه‌چین</option></select></label>
+<label>ضخامت<select id="boxWeight"><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></label>
+<label>مگنت پیوت<select id="boxMagnet"><option value="off">خاموش</option><option value="weak">ضعیف</option><option value="strong">قوی</option></select></label>
+<label>رنگ داخل<input id="boxFillColor" type="color"></label>
+<label>پرشدگی<select id="boxFill"><option value="0">شفاف</option><option value="15">۱۵٪</option><option value="30">۳۰٪</option><option value="55">۵۵٪</option><option value="100">توپر</option></select></label>
+</div>
+<div id="patternSettings" hidden>
+<label>خانواده<select id="patternFamily"><option value="corrective">اصلاحی</option><option value="impulsive">شتابدار</option><option value="custom">سفارشی</option></select></label>
+<label>نوع الگو<select id="patternType"></select></label>
+<label id="patternNameRow">عنوان روی مستطیل<input id="patternTitle" maxlength="60"></label>
+<label>محل عنوان<select id="labelSide"><option value="top">لبهٔ بالا</option><option value="bottom">لبهٔ پایین</option></select></label>
+<button id="applyPattern">ثبت نام</button>
+</div>
+</div>
+<section id="excelTools" hidden>
+<label id="excelChartField">نمودار<select id="excelChart" aria-label="نمودار واردشده از اکسل"></select></label>
+<p id="excelImportNote" hidden></p>
+<select id="excelObject" aria-label="ترسیم اکسل"></select>
+<input id="excelLabel" maxlength="60" placeholder="متن ترسیم اکسل" aria-label="متن ترسیم اکسل">
+<button id="excelRename">ثبت متن</button>
+<button id="excelMove" aria-pressed="false">انتقال به مقصد</button>
+<button id="excelReset">بازگردانی</button>
+</section>
+<p id="settingsNote" hidden></p>
+</div>
+</div>
+<div id="chartPane">
+<canvas id="chart" aria-describedby="priceScale"></canvas>
+<button id="review" type="button" hidden>گزارش بازه</button>
+<span id="priceScale">محور قیمت لگاریتمی</span>
+<input id="onChartLabel" maxlength="60" aria-label="نام الگو روی مستطیل" hidden>
+<div id="reportPanel" hidden>
+<button id="reportNewRange" type="button">ثبت بازه روی نمودار</button>
+<button id="reportBack" type="button" hidden>بازگشت به نمودار</button>
+<label id="reportPatternField" hidden>نوع الگو<select id="reportPattern"><option value="">انتخاب الگو</option></select></label>
+<section id="reviewTools" hidden>
+<button id="setA">ثبت پیوت A</button><button id="setB">ثبت پیوت B</button>
+</section>
+<section id="boxPickerRow">
+<select id="boxPicker" aria-label="محدودهٔ ذخیره‌شده"></select>
+</section>
+<div id="report" class="card" hidden></div>
+</div>
+</div>
+<p id="chartEmpty" class="card" hidden></p>
+<p id="status" aria-live="polite"></p>
+<p id="marks"></p>
+<script src="backup.js"></script><script src="data.js"></script><script src="symbol-manager.js"></script><script src="excel-charts.js"></script><script src="chart-settings.js"></script><script src="tool-settings.js"></script><script src="drawing-tools.js"></script><script src="app.js"></script>
+</body></html>

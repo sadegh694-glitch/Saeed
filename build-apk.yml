@@ -1,0 +1,46 @@
+name: Build NeoWave Mobile test APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+      - name: Validate JavaScript and backup
+        working-directory: mobile
+        run: |
+          for f in app/assets/*.js; do node --check "$f"; done
+          node tests/backup-test.cjs
+      - name: Set isolated test app ID
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/AndroidManifest.xml')
+          s=p.read_text().replace('package="ir.neowave.mobile"','package="ir.neowave.mobile.test"').replace('android:name=".MainActivity"','android:name="ir.neowave.mobile.MainActivity"').replace('android:label="NeoWave Mobile"','android:label="NeoWave Mobile TEST"')
+          p.write_text(s)
+          PY
+      - name: Sign test build with disposable key
+        working-directory: mobile
+        run: |
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/neowave-test.jks" -alias neowave -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 365 -dname 'CN=NeoWave Test,O=Local,C=US'
+          printf 'android' > "$RUNNER_TEMP/password.txt"
+          export ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          export ANDROID_PLATFORM_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          export NEOWAVE_KEYSTORE="$RUNNER_TEMP/neowave-test.jks"
+          export NEOWAVE_PASSWORD_FILE="$RUNNER_TEMP/password.txt"
+          bash build.sh "$RUNNER_TEMP/NeoWave_Mobile_2_2_TEST.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeoWave-Mobile-2.2-TEST-APK
+          path: ${{ runner.temp }}/NeoWave_Mobile_2_2_TEST.apk
+          if-no-files-found: error
